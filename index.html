@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3a7d44" />
+  <title>Planner do Nosso Casamento - Eric & Maria Rosa</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8D%3C/text%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root { min-height: 100vh; }
+    input, textarea, button { font-family: inherit; }
+    input:focus, textarea:focus { border-color: #3a7d44 !important; }
+  </style>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect } = React;
+
+    const STORAGE_KEY = "casamento-planner-v1";
+
+    const initialData = {
+      noiva: "Maria Rosa", noivo: "Eric", data: "", local: "", horario: "", orcamento: "",
+      checklist: [
+        { id: 1, fase: 1, tarefa: "Definir data e horário do casamento", prazo: "Mês 1", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 2, fase: 1, tarefa: "Estabelecer orçamento total", prazo: "Mês 1", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 3, fase: 1, tarefa: "Pesquisar e visitar locais (sítio/chácara/fazenda)", prazo: "Mês 1", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 4, fase: 1, tarefa: "Fechar contrato do local", prazo: "Mês 2", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 5, fase: 1, tarefa: "Contratar cerimonialista (opcional)", prazo: "Mês 1-2", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 6, fase: 1, tarefa: "Definir celebrante (padre/pastor/civil)", prazo: "Mês 2", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 7, fase: 1, tarefa: "Fazer lista preliminar de convidados", prazo: "Mês 2", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 8, fase: 2, tarefa: "Contratar fotógrafo", prazo: "Mês 3", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 9, fase: 2, tarefa: "Contratar videomaker (opcional)", prazo: "Mês 3", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 10, fase: 2, tarefa: "Contratar buffet / chef / catering", prazo: "Mês 3", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 11, fase: 2, tarefa: "Contratar músicos (voz e violão / duo / trio)", prazo: "Mês 3", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 12, fase: 2, tarefa: "Começar pesquisa do vestido de noiva", prazo: "Mês 2", resp: "Noiva", status: "pendente", obs: "" },
+        { id: 13, fase: 2, tarefa: "Começar pesquisa do traje do noivo", prazo: "Mês 3", resp: "Noivo", status: "pendente", obs: "" },
+        { id: 14, fase: 2, tarefa: "Definir paleta de cores e identidade visual", prazo: "Mês 3", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 15, fase: 2, tarefa: "Pesquisar e contratar decoradora / florista", prazo: "Mês 4", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 16, fase: 3, tarefa: "Finalizar lista de convidados", prazo: "Mês 4", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 17, fase: 3, tarefa: "Enviar convites (físicos ou digitais)", prazo: "Mês 5", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 18, fase: 3, tarefa: "Escolher e contratar confeiteira (bolo e doces)", prazo: "Mês 4", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 19, fase: 3, tarefa: "Definir decoração detalhada (flores, mesas, iluminação)", prazo: "Mês 5", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 20, fase: 3, tarefa: "Planejar lua de mel (se houver)", prazo: "Mês 5", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 21, fase: 3, tarefa: "Primeira prova do vestido", prazo: "Mês 5", resp: "Noiva", status: "pendente", obs: "" },
+        { id: 22, fase: 3, tarefa: "Definir padrinhos e madrinhas", prazo: "Mês 4", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 23, fase: 3, tarefa: "Definir lembrancinhas para convidados", prazo: "Mês 5", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 24, fase: 3, tarefa: "Criar site ou lista de presentes", prazo: "Mês 5", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 25, fase: 4, tarefa: "Confirmar todos os fornecedores por escrito", prazo: "Mês 6", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 26, fase: 4, tarefa: "Fechar cardápio completo com buffet", prazo: "Mês 7", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 27, fase: 4, tarefa: "Fazer ensaio fotográfico pré-wedding", prazo: "Mês 7", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 28, fase: 4, tarefa: "Segunda prova do vestido", prazo: "Mês 7", resp: "Noiva", status: "pendente", obs: "" },
+        { id: 29, fase: 4, tarefa: "Confirmar número final de convidados", prazo: "Mês 8", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 30, fase: 4, tarefa: "Fechar mapa de mesas", prazo: "Mês 8", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 31, fase: 4, tarefa: "Providenciar documentação civil", prazo: "Mês 8", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 32, fase: 4, tarefa: "Definir playlists / repertório com músicos", prazo: "Mês 8", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 33, fase: 5, tarefa: "Reconfirmar TODOS os fornecedores", prazo: "4 sem. antes", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 34, fase: 5, tarefa: "Ensaio da cerimônia no local", prazo: "2 sem. antes", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 35, fase: 5, tarefa: "Montar cronograma hora a hora do dia", prazo: "2 sem. antes", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 36, fase: 5, tarefa: "Prova final do vestido", prazo: "2 sem. antes", resp: "Noiva", status: "pendente", obs: "" },
+        { id: 37, fase: 5, tarefa: "Delegar funções para pessoas de confiança", prazo: "1 sem. antes", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 38, fase: 5, tarefa: "Preparar envelopes / pagamento dos fornecedores", prazo: "1 sem. antes", resp: "Ambos", status: "pendente", obs: "" },
+        { id: 39, fase: 5, tarefa: "Descansar e curtir o grande dia! 🎉", prazo: "Dia anterior", resp: "Ambos", status: "pendente", obs: "" },
+      ],
+      fornecedores: [
+        { id: 1, cat: "📍 Local / Espaço", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 2, cat: "📸 Fotógrafo", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 3, cat: "🎥 Videomaker", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 4, cat: "🍽️ Buffet / Catering", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 5, cat: "🎵 Músicos", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 6, cat: "🎂 Confeiteira (Bolo/Doces)", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 7, cat: "💐 Decoradora / Florista", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 8, cat: "💄 Cabelo / Maquiagem", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 9, cat: "👗 Vestido de Noiva", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 10, cat: "🤵 Traje do Noivo", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 11, cat: "📜 Celebrante", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 12, cat: "🎩 Cerimonialista", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 13, cat: "🚗 Transporte / Carro dos Noivos", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 14, cat: "🖨️ Convites / Papelaria", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+        { id: 15, cat: "🎁 Lembranças", nome: "", contato: "", valor: "", sinal: "", status: "pendente", obs: "" },
+      ],
+      convidados: [
+        { id: 1,  nome: "Derek",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 2,  nome: "Linerc",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 3,  nome: "Levita",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 4,  nome: "Daniel",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 5,  nome: "Adriane (esposa do Daniel)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 6,  nome: "Devair",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 7,  nome: "Flávia",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 8,  nome: "Bruna",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 9,  nome: "Namorada da Bruna",       contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 10, nome: "Leonardo",                contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 11, nome: "Euclides",                contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 12, nome: "Layla",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 13, nome: "Emerson",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 14, nome: "Camila",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 15, nome: "Edilene",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 16, nome: "Jaque",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 17, nome: "Ana Carolina",            contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 18, nome: "Luiz Fernando",           contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 19, nome: "Mayara",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 20, nome: "Corel (pai)",             contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Pai do noivo" },
+        { id: 21, nome: "Sabrina (namorada do Corel)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 22, nome: "Rubiana",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 23, nome: "Fabrício",                contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 24, nome: "José Carlos",             contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 25, nome: "Dona Dulce",              contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 26, nome: "Tio Júnior",              contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 27, nome: "Malhoquinha",             contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 28, nome: "Samanta",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 29, nome: "Tia da Maria Rosa (1)",   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 30, nome: "Tia da Maria Rosa (2)",   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 31, nome: "Tia da Maria Rosa (3)",   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 32, nome: "Tia da Maria Rosa (4)",   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 33, nome: "Adriana",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 34, nome: "Tércio",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 35, nome: "Raryani",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 36, nome: "Namorado da Raryani",     contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 37, nome: "Cauê",                    contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 38, nome: "Avó Sebastiana",          contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 39, nome: "Euripe (esposo da Sebastiana)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 40, nome: "Tijolo",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 41, nome: "Filho do Tijolo (1)",     contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 42, nome: "Filho do Tijolo (2)",     contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 43, nome: "Cidadão",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 44, nome: "Esposa do Cidadão",       contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 45, nome: "Artur",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 46, nome: "Chacon",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 47, nome: "Mãe do Eric",             contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 48, nome: "Irmão mais novo do Eric", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 49, nome: "Tainá",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 50, nome: "Simone",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 51, nome: "Betim",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 52, nome: "Irmã do Betim",           contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 53, nome: "Avô Nivaldo (Eric)",      contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Avô do noivo" },
+        { id: 54, nome: "Avô Nivaldo (Maria Rosa)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Avô da noiva" },
+        { id: 55, nome: "Eduarda",                 contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 56, nome: "Mãe da Eduarda",          contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 57, nome: "Pai da Eduarda",          contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 58, nome: "Irmão gêmeo da Eduarda (1)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 59, nome: "Irmão gêmeo da Eduarda (2)", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 60, nome: "Luís Fernando",           contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 61, nome: "Esposa do Luís Fernando", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "Preencher nome" },
+        { id: 62, nome: "Thiago",                  contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+        { id: 63, nome: "Carol",                   contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" },
+      ],
+      orcamentoCategorias: [
+        { cat: "📍 Local / Espaço", perc: 20, real: "" },
+        { cat: "🍽️ Buffet / Alimentação", perc: 30, real: "" },
+        { cat: "📸 Foto e Vídeo", perc: 15, real: "" },
+        { cat: "💐 Decoração", perc: 10, real: "" },
+        { cat: "🎵 Música", perc: 8, real: "" },
+        { cat: "👗 Vestuário", perc: 8, real: "" },
+        { cat: "🎂 Bolo e Doces", perc: 5, real: "" },
+        { cat: "🖨️ Convites e Lembranças", perc: 4, real: "" },
+      ],
+    };
+
+    const fases = [
+      { num: 1, label: "Fase 1", sub: "Mês 1–2", color: "#3a7d44", bg: "#e8f5e9" },
+      { num: 2, label: "Fase 2", sub: "Mês 2–4", color: "#6b4226", bg: "#fdf3ec" },
+      { num: 3, label: "Fase 3", sub: "Mês 4–6", color: "#b5860d", bg: "#fffbea" },
+      { num: 4, label: "Fase 4", sub: "Mês 6–9", color: "#2e7d9e", bg: "#e8f4f8" },
+      { num: 5, label: "Fase 5", sub: "Reta Final", color: "#c0392b", bg: "#fdecea" },
+    ];
+
+    const statusConfig = {
+      pendente:    { label: "⏳ Pendente",     color: "#e67e22", bg: "#fef9f0" },
+      andamento:   { label: "🔄 Em andamento", color: "#2980b9", bg: "#eaf4fb" },
+      concluido:   { label: "✅ Concluído",    color: "#27ae60", bg: "#eafaf1" },
+      cancelado:   { label: "❌ Cancelado",    color: "#c0392b", bg: "#fdecea" },
+    };
+
+    const tabs = ["🏠 Início", "📋 Checklist", "🏢 Fornecedores", "👥 Convidados", "💰 Orçamento"];
+
+    // ── Hook de armazenamento (localStorage real do navegador) ──
+    function useStorage() {
+      const [data, setDataRaw] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            // Mescla com initialData para suportar futuras atualizações de campos
+            return { ...initialData, ...parsed };
+          }
+        } catch (e) { console.warn("Erro ao carregar dados:", e); }
+        return initialData;
+      });
+
+      const setData = (updater) => {
+        setDataRaw(prev => {
+          const next = typeof updater === "function" ? updater(prev) : updater;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); }
+          catch (e) { console.warn("Erro ao salvar:", e); }
+          return next;
+        });
+      };
+
+      return [data, setData];
+    }
+
+    function App() {
+      const [tab, setTab] = useState(0);
+      const [data, setData] = useStorage();
+
+      const progress = Math.round(
+        (data.checklist.filter(t => t.status === "concluido").length / data.checklist.length) * 100
+      );
+
+      const updateInfo = (field, val) => setData(d => ({ ...d, [field]: val }));
+
+      const exportarDados = () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `casamento-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importarDados = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (confirm("Substituir todos os dados atuais pelos do arquivo?")) {
+              setData(parsed);
+            }
+          } catch { alert("Arquivo inválido."); }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      return (
+        <div style={{
+          fontFamily: "'Georgia', 'Times New Roman', serif",
+          minHeight: "100vh",
+          background: "linear-gradient(135deg, #fdf6ec 0%, #f0f7ee 100%)",
+          color: "#2c1a0e",
+        }}>
+          {/* Header */}
+          <div style={{
+            background: "linear-gradient(135deg, #2d5a27 0%, #3a7d44 50%, #52a55a 100%)",
+            padding: "24px 20px 16px",
+            textAlign: "center",
+            boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+            position: "relative",
+            overflow: "hidden",
+          }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.06,
+              backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)",
+              backgroundSize: "40px 40px" }} />
+            <div style={{ fontSize: 28, marginBottom: 4 }}>💍</div>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: "bold", color: "#fff", letterSpacing: 1, textShadow: "0 2px 8px rgba(0,0,0,0.2)" }}>
+              Planner do Nosso Casamento
+            </h1>
+            <p style={{ margin: "4px 0 12px", color: "#c8e6c9", fontSize: 13, fontStyle: "italic" }}>
+              {data.noivo} &amp; {data.noiva} · Abençoados por Deus e por Jesus Cristo 🙏
+            </p>
+            <div style={{ maxWidth: 320, margin: "0 auto" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", color: "#a5d6a7", fontSize: 12, marginBottom: 4 }}>
+                <span>Progresso geral</span>
+                <span style={{ fontWeight: "bold", color: "#fff" }}>{progress}%</span>
+              </div>
+              <div style={{ background: "rgba(255,255,255,0.2)", borderRadius: 20, height: 8, overflow: "hidden" }}>
+                <div style={{
+                  width: `${progress}%`, height: "100%",
+                  background: "linear-gradient(90deg, #a5d6a7, #fff)",
+                  borderRadius: 20, transition: "width 0.5s ease",
+                }} />
+              </div>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div style={{
+            display: "flex", overflowX: "auto", background: "#fff",
+            borderBottom: "2px solid #e8f5e9", padding: "0 8px",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+          }}>
+            {tabs.map((t, i) => (
+              <button key={i} onClick={() => setTab(i)} style={{
+                padding: "12px 14px", border: "none", background: "none", cursor: "pointer",
+                fontSize: 13, fontFamily: "Georgia, serif", whiteSpace: "nowrap",
+                color: tab === i ? "#3a7d44" : "#888",
+                borderBottom: tab === i ? "3px solid #3a7d44" : "3px solid transparent",
+                fontWeight: tab === i ? "bold" : "normal",
+                transition: "all 0.2s",
+              }}>{t}</button>
+            ))}
+          </div>
+
+          <div style={{ padding: "16px 12px", maxWidth: 700, margin: "0 auto" }}>
+            {/* ── ABA 0: INÍCIO ── */}
+            {tab === 0 && (
+              <div>
+                <Card title="👰🤵 Os Noivos">
+                  <Grid2>
+                    <Field label="Nome da Noiva" value={data.noiva} onChange={v => updateInfo("noiva", v)} placeholder="Digite aqui..." />
+                    <Field label="Nome do Noivo" value={data.noivo} onChange={v => updateInfo("noivo", v)} placeholder="Digite aqui..." />
+                    <Field label="📅 Data do Casamento" value={data.data} onChange={v => updateInfo("data", v)} placeholder="Ex: 15/11/2025" />
+                    <Field label="📍 Local / Cidade" value={data.local} onChange={v => updateInfo("local", v)} placeholder="Ex: Chácara das Flores, Uberlândia" />
+                    <Field label="⏰ Horário da Cerimônia" value={data.horario} onChange={v => updateInfo("horario", v)} placeholder="Ex: 15h00" />
+                    <Field label="💰 Orçamento Total (R$)" value={data.orcamento} onChange={v => updateInfo("orcamento", v)} placeholder="Ex: 25000" />
+                  </Grid2>
+                </Card>
+
+                <Card title="📊 Resumo do Planejamento">
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {[
+                      { label: "✅ Concluídas", val: data.checklist.filter(t => t.status === "concluido").length, color: "#27ae60" },
+                      { label: "🔄 Em andamento", val: data.checklist.filter(t => t.status === "andamento").length, color: "#2980b9" },
+                      { label: "⏳ Pendentes", val: data.checklist.filter(t => t.status === "pendente").length, color: "#e67e22" },
+                      { label: "👥 Confirmados", val: data.convidados.filter(c => c.nome && c.status === "confirmado").length, color: "#8e44ad" },
+                    ].map((s, i) => (
+                      <div key={i} style={{
+                        background: "#fff", border: `2px solid ${s.color}20`,
+                        borderRadius: 12, padding: "14px 16px", textAlign: "center",
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+                      }}>
+                        <div style={{ fontSize: 28, fontWeight: "bold", color: s.color }}>{s.val}</div>
+                        <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>{s.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card title="🌿 Dicas Rústicas">
+                  {[
+                    "Flores do campo, eucalipto e lavanda na decoração",
+                    "Mesas longas com toalhas de linho e velas",
+                    "Luzes de fada (fairy lights) à noite",
+                    "Comida regional e caseira no cardápio",
+                    "Madeira, juta e vidro nos detalhes",
+                    "Lembrança: mel, sementes, vela ou cachaça artesanal",
+                  ].map((d, i) => (
+                    <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
+                      <span style={{ color: "#3a7d44", fontSize: 16 }}>🍃</span>
+                      <span style={{ fontSize: 13, color: "#555", lineHeight: 1.4 }}>{d}</span>
+                    </div>
+                  ))}
+                </Card>
+
+                <Card title="💾 Backup dos Dados">
+                  <p style={{ fontSize: 12, color: "#888", margin: "0 0 10px" }}>
+                    Os dados ficam salvos automaticamente neste navegador. Use o backup para enviar pra outra pessoa ou guardar em segurança.
+                  </p>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button onClick={exportarDados} style={{
+                      flex: 1, padding: "8px", background: "#3a7d44", color: "#fff",
+                      border: "none", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "Georgia, serif",
+                    }}>📥 Exportar JSON</button>
+                    <label style={{
+                      flex: 1, padding: "8px", background: "#fff", color: "#3a7d44",
+                      border: "1.5px solid #3a7d44", borderRadius: 8, fontSize: 12, cursor: "pointer",
+                      textAlign: "center", fontFamily: "Georgia, serif",
+                    }}>
+                      📤 Importar JSON
+                      <input type="file" accept=".json" onChange={importarDados} style={{ display: "none" }} />
+                    </label>
+                  </div>
+                </Card>
+              </div>
+            )}
+
+            {/* ── ABA 1: CHECKLIST ── */}
+            {tab === 1 && (
+              <div>
+                {fases.map(fase => {
+                  const items = data.checklist.filter(t => t.fase === fase.num);
+                  const done = items.filter(t => t.status === "concluido").length;
+                  return (
+                    <Card key={fase.num} title={`${fase.label} — ${fase.sub}`} accent={fase.color}>
+                      <div style={{ fontSize: 12, color: fase.color, marginBottom: 10, fontWeight: "bold" }}>
+                        {done}/{items.length} concluídas
+                      </div>
+                      {items.map(item => (
+                        <CheckItem key={item.id} item={item} faseColor={fase.color} faseBg={fase.bg}
+                          onChange={(field, val) => setData(d => ({
+                            ...d, checklist: d.checklist.map(t => t.id === item.id ? { ...t, [field]: val } : t)
+                          }))} />
+                      ))}
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ── ABA 2: FORNECEDORES ── */}
+            {tab === 2 && (
+              <div>
+                <div style={{ background: "#e8f5e9", borderRadius: 10, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#3a7d44" }}>
+                  💡 Preencha os dados de cada fornecedor conforme for contratando.
+                </div>
+                {data.fornecedores.map(f => (
+                  <FornecedorCard key={f.id} f={f}
+                    onChange={(field, val) => setData(d => ({
+                      ...d, fornecedores: d.fornecedores.map(x => x.id === f.id ? { ...x, [field]: val } : x)
+                    }))} />
+                ))}
+              </div>
+            )}
+
+            {/* ── ABA 3: CONVIDADOS ── */}
+            {tab === 3 && (
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
+                  {[
+                    { label: "Total preenchidos", val: data.convidados.filter(c => c.nome).length, color: "#555" },
+                    { label: "✅ Confirmados", val: data.convidados.filter(c => c.status === "confirmado").length, color: "#27ae60" },
+                    { label: "⏳ Aguardando", val: data.convidados.filter(c => c.nome && c.status === "aguardando").length, color: "#e67e22" },
+                  ].map((s, i) => (
+                    <div key={i} style={{ background: "#fff", borderRadius: 10, padding: "10px 8px", textAlign: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.06)" }}>
+                      <div style={{ fontSize: 22, fontWeight: "bold", color: s.color }}>{s.val}</div>
+                      <div style={{ fontSize: 11, color: "#999" }}>{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+                <button onClick={() => setData(d => ({
+                  ...d,
+                  convidados: [...d.convidados, { id: Date.now(), nome: "", contato: "", status: "aguardando", mesa: "", restricao: "", obs: "" }]
+                }))} style={{
+                  width: "100%", padding: "10px", marginBottom: 12,
+                  background: "#3a7d44", color: "#fff", border: "none", borderRadius: 10,
+                  fontSize: 14, cursor: "pointer", fontFamily: "Georgia, serif",
+                }}>+ Adicionar Convidado</button>
+                {data.convidados.map((c, idx) => (
+                  <ConvidadoCard key={c.id} c={c} idx={idx}
+                    onChange={(field, val) => setData(d => ({
+                      ...d, convidados: d.convidados.map(x => x.id === c.id ? { ...x, [field]: val } : x)
+                    }))}
+                    onRemove={() => {
+                      if (confirm(`Remover ${c.nome || "este convidado"}?`)) {
+                        setData(d => ({ ...d, convidados: d.convidados.filter(x => x.id !== c.id) }));
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* ── ABA 4: ORÇAMENTO ── */}
+            {tab === 4 && (
+              <div>
+                <Card title="💰 Orçamento Total">
+                  <Field label="Orçamento total disponível (R$)" value={data.orcamento}
+                    onChange={v => updateInfo("orcamento", v)} placeholder="Ex: 25000" />
+                </Card>
+                <Card title="📊 Distribuição por Categoria">
+                  {data.orcamentoCategorias.map((item, idx) => {
+                    const total = parseFloat(data.orcamento) || 0;
+                    const sugerido = total * item.perc / 100;
+                    const real = parseFloat(item.real) || 0;
+                    const diff = sugerido - real;
+                    return (
+                      <div key={idx} style={{
+                        background: "#fff", borderRadius: 10, padding: "12px 14px", marginBottom: 10,
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)", borderLeft: "4px solid #3a7d44"
+                      }}>
+                        <div style={{ fontWeight: "bold", fontSize: 14, marginBottom: 8 }}>{item.cat}</div>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, fontSize: 12 }}>
+                          <div style={{ textAlign: "center" }}>
+                            <div style={{ color: "#888" }}>Sugerido ({item.perc}%)</div>
+                            <div style={{ fontWeight: "bold", color: "#3a7d44" }}>
+                              {total ? `R$ ${sugerido.toLocaleString("pt-BR", { minimumFractionDigits: 0 })}` : "—"}
+                            </div>
+                          </div>
+                          <div style={{ textAlign: "center" }}>
+                            <div style={{ color: "#888", marginBottom: 2 }}>Valor Real (R$)</div>
+                            <input value={item.real} onChange={e => {
+                              const novoValor = e.target.value;
+                              setData(d => ({
+                                ...d,
+                                orcamentoCategorias: d.orcamentoCategorias.map((o, i) => i === idx ? { ...o, real: novoValor } : o)
+                              }));
+                            }} placeholder="0"
+                              style={{ width: "100%", padding: "4px 6px", border: "1px solid #ddd", borderRadius: 6, fontSize: 13, textAlign: "center", fontFamily: "Georgia, serif" }} />
+                          </div>
+                          <div style={{ textAlign: "center" }}>
+                            <div style={{ color: "#888" }}>Diferença</div>
+                            <div style={{ fontWeight: "bold", color: real > 0 ? (diff >= 0 ? "#27ae60" : "#c0392b") : "#aaa" }}>
+                              {real > 0 && total ? `${diff >= 0 ? "+" : ""}R$ ${diff.toLocaleString("pt-BR", { minimumFractionDigits: 0 })}` : "—"}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {(() => {
+                    const total = parseFloat(data.orcamento) || 0;
+                    const gasto = data.orcamentoCategorias.reduce((s, o) => s + (parseFloat(o.real) || 0), 0);
+                    return total > 0 ? (
+                      <div style={{ background: "#e8f5e9", borderRadius: 10, padding: "12px 14px", marginTop: 4 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: "bold" }}>
+                          <span>Total gasto até agora:</span>
+                          <span style={{ color: gasto > total ? "#c0392b" : "#3a7d44" }}>
+                            R$ {gasto.toLocaleString("pt-BR", { minimumFractionDigits: 0 })} / R$ {total.toLocaleString("pt-BR", { minimumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                        <div style={{ marginTop: 8, background: "#c8e6c9", borderRadius: 20, height: 8 }}>
+                          <div style={{
+                            width: `${Math.min((gasto / total) * 100, 100)}%`, height: "100%",
+                            background: gasto > total ? "#c0392b" : "#3a7d44", borderRadius: 20, transition: "width 0.4s"
+                          }} />
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
+                </Card>
+              </div>
+            )}
+          </div>
+
+          <div style={{ textAlign: "center", padding: "20px 0 32px", fontSize: 11, color: "#bbb" }}>
+            💍 Os dados são salvos automaticamente no seu navegador
+          </div>
+        </div>
+      );
+    }
+
+    // ── Componentes auxiliares ──
+    function Card({ title, children, accent = "#3a7d44" }) {
+      return (
+        <div style={{
+          background: "#fff", borderRadius: 14, padding: "16px 14px", marginBottom: 14,
+          boxShadow: "0 2px 12px rgba(0,0,0,0.07)", borderTop: `3px solid ${accent}`,
+        }}>
+          <h3 style={{ margin: "0 0 12px", fontSize: 15, color: accent, fontWeight: "bold" }}>{title}</h3>
+          {children}
+        </div>
+      );
+    }
+
+    function Grid2({ children }) {
+      return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{children}</div>;
+    }
+
+    function Field({ label, value, onChange, placeholder }) {
+      return (
+        <div>
+          <label style={{ fontSize: 12, color: "#888", display: "block", marginBottom: 3 }}>{label}</label>
+          <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+            style={{
+              width: "100%", padding: "8px 10px", border: "1.5px solid #e0e0e0", borderRadius: 8,
+              fontSize: 13, fontFamily: "Georgia, serif", color: "#333", boxSizing: "border-box",
+              outline: "none", background: "#fafafa",
+            }} />
+        </div>
+      );
+    }
+
+    function CheckItem({ item, faseColor, faseBg, onChange }) {
+      const [open, setOpen] = useState(false);
+      return (
+        <div style={{
+          borderRadius: 10, marginBottom: 8, overflow: "hidden",
+          border: `1px solid ${item.status === "concluido" ? "#a5d6a7" : "#eee"}`,
+          background: item.status === "concluido" ? "#f1f8e9" : "#fafafa",
+          opacity: item.status === "cancelado" ? 0.5 : 1,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer" }}
+            onClick={() => setOpen(o => !o)}>
+            <span style={{ fontSize: 18 }}>{item.status === "concluido" ? "✅" : item.status === "andamento" ? "🔄" : item.status === "cancelado" ? "❌" : "⏳"}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{
+                fontSize: 13, fontWeight: "bold", color: "#333",
+                textDecoration: item.status === "cancelado" ? "line-through" : "none",
+              }}>{item.tarefa}</div>
+              <div style={{ fontSize: 11, color: "#aaa" }}>{item.prazo} · {item.resp}</div>
+            </div>
+            <span style={{ color: "#bbb", fontSize: 14 }}>{open ? "▲" : "▼"}</span>
+          </div>
+          {open && (
+            <div style={{ padding: "0 12px 12px", borderTop: "1px solid #eee" }}>
+              <div style={{ marginTop: 10, marginBottom: 6, fontSize: 12, color: "#888" }}>Status:</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+                {Object.entries(statusConfig).map(([key, cfg]) => (
+                  <button key={key} onClick={() => onChange("status", key)} style={{
+                    padding: "4px 10px", borderRadius: 20, border: `1.5px solid ${item.status === key ? cfg.color : "#ddd"}`,
+                    background: item.status === key ? cfg.bg : "#fff", color: item.status === key ? cfg.color : "#aaa",
+                    fontSize: 11, cursor: "pointer", fontFamily: "Georgia, serif",
+                  }}>{cfg.label}</button>
+                ))}
+              </div>
+              <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>Observações:</div>
+              <textarea value={item.obs} onChange={e => onChange("obs", e.target.value)}
+                placeholder="Anotações, links, contatos..."
+                style={{
+                  width: "100%", padding: "8px", border: "1px solid #e0e0e0", borderRadius: 8,
+                  fontSize: 12, fontFamily: "Georgia, serif", resize: "vertical", minHeight: 60,
+                  boxSizing: "border-box", background: "#fafafa",
+                }} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function FornecedorCard({ f, onChange }) {
+      const [open, setOpen] = useState(false);
+      const s = statusConfig[f.status] || statusConfig.pendente;
+      return (
+        <div style={{
+          background: "#fff", borderRadius: 12, marginBottom: 10,
+          boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+          border: `1px solid ${f.nome ? "#a5d6a7" : "#eee"}`,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", cursor: "pointer" }}
+            onClick={() => setOpen(o => !o)}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 14, fontWeight: "bold", color: "#3a7d44" }}>{f.cat}</div>
+              <div style={{ fontSize: 12, color: f.nome ? "#555" : "#bbb" }}>{f.nome || "Não preenchido"}</div>
+            </div>
+            <span style={{
+              fontSize: 11, padding: "3px 8px", borderRadius: 20,
+              background: s.bg, color: s.color, fontWeight: "bold",
+            }}>{s.label}</span>
+            <span style={{ color: "#bbb", fontSize: 14 }}>{open ? "▲" : "▼"}</span>
+          </div>
+          {open && (
+            <div style={{ padding: "0 14px 14px", borderTop: "1px solid #f0f0f0" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
+                {[
+                  ["Nome / Empresa", "nome", "Ex: João Fotógrafo"],
+                  ["Contato (WhatsApp)", "contato", "Ex: (34) 99999-9999"],
+                  ["Valor (R$)", "valor", "Ex: 3500"],
+                  ["Sinal Pago (R$)", "sinal", "Ex: 1000"],
+                ].map(([label, field, ph]) => (
+                  <div key={field}>
+                    <label style={{ fontSize: 11, color: "#888", display: "block", marginBottom: 2 }}>{label}</label>
+                    <input value={f[field]} onChange={e => onChange(field, e.target.value)} placeholder={ph}
+                      style={{ width: "100%", padding: "7px 9px", border: "1px solid #e0e0e0", borderRadius: 7, fontSize: 12, fontFamily: "Georgia, serif", boxSizing: "border-box" }} />
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 8, marginBottom: 6, fontSize: 12, color: "#888" }}>Status:</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+                {Object.entries(statusConfig).map(([key, cfg]) => (
+                  <button key={key} onClick={() => onChange("status", key)} style={{
+                    padding: "4px 10px", borderRadius: 20, border: `1.5px solid ${f.status === key ? cfg.color : "#ddd"}`,
+                    background: f.status === key ? cfg.bg : "#fff", color: f.status === key ? cfg.color : "#aaa",
+                    fontSize: 11, cursor: "pointer", fontFamily: "Georgia, serif",
+                  }}>{cfg.label}</button>
+                ))}
+              </div>
+              <label style={{ fontSize: 11, color: "#888", display: "block", marginBottom: 2 }}>Observações</label>
+              <textarea value={f.obs} onChange={e => onChange("obs", e.target.value)} placeholder="Notas, links do contrato..."
+                style={{ width: "100%", padding: "7px", border: "1px solid #e0e0e0", borderRadius: 7, fontSize: 12, fontFamily: "Georgia, serif", resize: "vertical", minHeight: 50, boxSizing: "border-box" }} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ConvidadoCard({ c, idx, onChange, onRemove }) {
+      const [open, setOpen] = useState(false);
+      const statusCor = { confirmado: "#27ae60", aguardando: "#e67e22", nao_vai: "#c0392b" };
+      const statusLabel = { confirmado: "✅ Confirmado", aguardando: "⏳ Aguardando", nao_vai: "❌ Não vai" };
+      return (
+        <div style={{
+          background: "#fff", borderRadius: 10, marginBottom: 8,
+          border: `1px solid ${c.status === "confirmado" && c.nome ? "#a5d6a7" : "#eee"}`,
+          boxShadow: "0 1px 6px rgba(0,0,0,0.05)",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer" }}
+            onClick={() => setOpen(o => !o)}>
+            <div style={{
+              width: 28, height: 28, borderRadius: "50%", background: "#e8f5e9",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 12, fontWeight: "bold", color: "#3a7d44", flexShrink: 0,
+            }}>{idx + 1}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: "bold", color: c.nome ? "#333" : "#bbb" }}>
+                {c.nome || "Convidado não preenchido"}
+              </div>
+              {c.nome && <div style={{ fontSize: 11, color: statusCor[c.status] }}>{statusLabel[c.status]}</div>}
+            </div>
+            <span style={{ color: "#bbb", fontSize: 14 }}>{open ? "▲" : "▼"}</span>
+          </div>
+          {open && (
+            <div style={{ padding: "0 12px 12px", borderTop: "1px solid #f5f5f5" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
+                {[
+                  ["Nome Completo", "nome", "Nome do convidado"],
+                  ["Contato (WhatsApp)", "contato", "(34) 99999-9999"],
+                  ["Mesa", "mesa", "Ex: Mesa 3"],
+                  ["Restrição Alimentar", "restricao", "Ex: Vegetariano"],
+                ].map(([label, field, ph]) => (
+                  <div key={field}>
+                    <label style={{ fontSize: 11, color: "#888", display: "block", marginBottom: 2 }}>{label}</label>
+                    <input value={c[field]} onChange={e => onChange(field, e.target.value)} placeholder={ph}
+                      style={{ width: "100%", padding: "7px 9px", border: "1px solid #e0e0e0", borderRadius: 7, fontSize: 12, fontFamily: "Georgia, serif", boxSizing: "border-box" }} />
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 8, marginBottom: 6, fontSize: 12, color: "#888" }}>Confirmação:</div>
+              <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                {Object.entries(statusLabel).map(([key, lbl]) => (
+                  <button key={key} onClick={() => onChange("status", key)} style={{
+                    padding: "4px 10px", borderRadius: 20, flex: 1,
+                    border: `1.5px solid ${c.status === key ? statusCor[key] : "#ddd"}`,
+                    background: c.status === key ? statusCor[key] + "18" : "#fff",
+                    color: c.status === key ? statusCor[key] : "#aaa",
+                    fontSize: 11, cursor: "pointer", fontFamily: "Georgia, serif",
+                  }}>{lbl}</button>
+                ))}
+              </div>
+              <button onClick={onRemove} style={{
+                width: "100%", padding: "6px", background: "#fdecea", border: "1px solid #f5c6cb",
+                borderRadius: 7, color: "#c0392b", fontSize: 12, cursor: "pointer", fontFamily: "Georgia, serif",
+              }}>🗑️ Remover convidado</button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
